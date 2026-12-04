@@ -1,0 +1,954 @@
+/* =========================================================
+   POLISH LAYER
+   Loaded after App.css. Colors and page layout are untouched;
+   this fixes typography, gaps, focus, tap targets and motion.
+   ========================================================= */
+
+:root {
+  --brand: #1765c1;
+  --navy: #102b50;
+  --sky: #48c7ff;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Typography ---------- */
+/* The site never set a font, so everything rendered in Times New Roman. */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-padding-top: 96px; /* sticky navbar offset for #hash jumps */
+}
+
+body {
+  font-family: "Inter Variable", "Inter", "Segoe UI", system-ui, -apple-system,
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  letter-spacing: -0.01em;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+/* ---------- Gaps: sections were separated by 18-35px of bare white page ---------- */
+main:not(#a) > section:not(#b) {
+  margin-block: 0 !important;
+}
+
+/* Rounded section corners only exposed white wedges once the gaps were closed. */
+main:not(#a) > section:not(#b) {
+  border-radius: 0 !important;
+  border-width: 0 !important; /* 17.6px white/navy top borders were the visible "strips" */
+}
+
+/* Industries intro was an 850px dark box floating on white; make it full-bleed
+   while keeping the same text measure. */
+.industries-page .industries-intro {
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: max(24px, calc((100% - 850px) / 2));
+}
+
+/* ---------- Keyboard focus (the site had none outside the contact form) ---------- */
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(72, 199, 255, 0.55);
+  border-radius: 8px;
+}
+
+/* ---------- Navbar ---------- */
+.nav-links > a,
+.dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  position: relative;
+  white-space: nowrap;
+}
+
+.nav-links > a:not(.nav-contact)::after,
+.dropdown-trigger::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s var(--ease-out);
+}
+
+.nav-links > a.active::after,
+.nav-links > a:not(.nav-contact):hover::after,
+.dropdown-trigger.current::after,
+.dropdown-trigger:hover::after {
+  transform: scaleX(1);
+}
+
+.dropdown-trigger.current {
+  color: var(--brand);
+}
+
+/* The "Call Us" pill is an <a>, so it must not take the underline treatment. */
+.nav-links .nav-contact {
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+/* Client Login: outline twin of the "Call Us" pill. */
+.nav-links .nav-contact.nav-login {
+  background: transparent;
+  color: var(--brand);
+  border: 1px solid var(--brand);
+}
+
+.nav-links .nav-contact.nav-login:hover {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+/* Seven items no longer fit at the default spacing on narrow desktops. */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .nav-links {
+    gap: 14px;
+  }
+
+  .nav-links .nav-contact {
+    padding-inline: 12px;
+  }
+
+  .company-logo {
+    width: 160px;
+  }
+}
+
+.dropdown-menu {
+  top: 100%; /* no dead zone between trigger and menu */
+  border: 1px solid rgba(16, 43, 80, 0.06);
+  transform-origin: top left;
+}
+
+.dropdown-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.dropdown-menu.show {
+  animation: menu-in 0.18s var(--ease-out);
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+/* Desktop: open the Services menu on hover or keyboard focus, no click needed. */
+@media (hover: hover) and (min-width: 901px) {
+  .nav-dropdown:hover .dropdown-menu,
+  .nav-dropdown:focus-within .dropdown-menu {
+    display: flex;
+    flex-direction: column;
+    animation: menu-in 0.18s var(--ease-out);
+  }
+
+  .nav-dropdown:hover .dropdown-trigger svg {
+    transform: rotate(180deg);
+  }
+}
+
+.menu-toggle {
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 10px;
+  margin-right: -10px;
+}
+
+@media (max-width: 900px) {
+  .menu-toggle {
+    display: grid;
+  }
+
+  .nav-links {
+    gap: 4px;
+    max-height: calc(100dvh - 76px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .nav-links > a,
+  .dropdown-trigger {
+    width: 100%;
+    min-height: 48px;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(16, 43, 80, 0.07);
+  }
+
+  .nav-links > a::after,
+  .dropdown-trigger::after {
+    display: none;
+  }
+
+  .nav-links .nav-contact {
+    width: 100%;
+    margin-top: 10px;
+    border-bottom: 0;
+    justify-content: center;
+  }
+}
+
+/* ---------- Buttons: tactile press + explicit transitions ---------- */
+:where([class*="btn"], .why-button, .nav-contact, .service-link) {
+  transition: transform 0.2s var(--ease-out), background-color 0.2s ease,
+    border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+:where([class*="btn"], .why-button, .nav-contact):active {
+  transform: scale(0.97);
+}
+
+/* Small text links: extend the touch area without moving the visible text. */
+.service-link,
+.contact-info-card a {
+  position: relative;
+}
+
+.service-link::before,
+.contact-info-card a::before {
+  content: "";
+  position: absolute;
+  inset: -12px -6px;
+}
+
+/* ---------- Cards: consistent lift on hover-capable devices only ---------- */
+@media (hover: none) {
+  .service-card:hover,
+  .industry-card:hover,
+  .contact-address-card:hover {
+    transform: none;
+  }
+}
+
+/* ---------- Home: automation highlight (was inline-styled only) ---------- */
+.automation-section h2 {
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 700px) {
+  .automation-section {
+    padding: 64px 6% !important;
+  }
+
+  .automation-section h3 {
+    font-size: 15px !important;
+  }
+}
+
+/* =========================================================
+   ONE CONTINUOUS PAGE (all five pages)
+   Sections used to paint their own opaque gradient inside an
+   overflow:hidden box, so every boundary was a hard line and decorative
+   glows/rings were sliced off. Now the page owns one dark base and each
+   section fades in from / out to it (same palette, same glows), so
+   neighbouring sections melt together and decoration can cross the join.
+   ========================================================= */
+:is(.home-page, .about-page, .services-page, .industries-page, .contact-page) {
+  background: linear-gradient(180deg, #081b36 0%, #0b2244 22%, #0d2849 50%, #0b2244 78%, #09203f 100%);
+  overflow-x: clip; /* decoration may now cross section edges; never add sideways scroll */
+}
+
+/* Specificity is deliberately high: the legacy CSS fights with !important. */
+main:is(.home-page, .about-page, .services-page, .industries-page, .contact-page)[class] > section[class] {
+  background:
+    radial-gradient(ellipse 42% 34% at var(--ax, 12%) var(--ay, 30%), var(--glow-a, transparent), transparent),
+    radial-gradient(ellipse 42% 34% at var(--bx, 88%) var(--by, 70%), var(--glow-b, transparent), transparent) !important;
+  box-shadow: none !important; /* Services sections each cast a 40px drop shadow that read as a dark band between them */
+  overflow: visible !important; /* glows/rings overlap neighbours instead of being cut */
+}
+
+/* ----- Home ----- */
+main.home-page[class] > section.hero-section[class] {
+  background:
+    radial-gradient(ellipse 34% 55% at 78% 42%, rgba(34, 115, 205, 0.25), transparent),
+    radial-gradient(ellipse 28% 36% at 15% 62%, rgba(22, 70, 130, 0.22), transparent),
+    linear-gradient(180deg, #050d1b 0%, #091a30 48%, #0f2a49 78%, rgba(16, 45, 78, 0) 100%) !important;
+}
+
+main.home-page > .services-section {
+  --glow-a: rgba(30, 105, 190, 0.16); --glow-b: rgba(24, 90, 160, 0.18);
+  --ax: 10%; --bx: 90%;
+}
+
+main.home-page > .home-about-section {
+  --glow-a: rgba(0, 125, 255, 0.18); --glow-b: rgba(85, 70, 255, 0.13);
+  --ax: 12%; --bx: 90%;
+}
+
+main.home-page > .why-section {
+  --glow-a: rgba(20, 105, 220, 0.22); --glow-b: rgba(0, 190, 255, 0.12);
+  --ax: 10%; --bx: 90%;
+}
+
+main.home-page > .industries-section {
+  --glow-a: rgba(0, 130, 255, 0.2); --glow-b: rgba(93, 65, 255, 0.15);
+  --ax: 15%; --bx: 90%;
+}
+
+main.home-page > .who-we-serve-section {
+  --glow-a: rgba(50, 135, 255, 0.2); --glow-b: rgba(30, 100, 220, 0.2);
+  --ax: 10%; --bx: 90%;
+}
+
+main.home-page > .home-approach-section {
+  --glow-a: rgba(30, 110, 210, 0.2); --glow-b: rgba(20, 75, 150, 0.22);
+  --ax: 15%; --bx: 85%;
+}
+
+/* Dark page eases into the light contact strip instead of stopping at a line. */
+main.home-page[class] > section.home-contact-section[class] {
+  padding-top: 150px;
+  background: linear-gradient(180deg, #09203f 0, #112f5c 16%, #25528f 34%, #5b8bc2 54%, #a3c1e3 74%, #dbe8f6 90%, #f3f7fc 100%) 0 0 / 100% 270px no-repeat, #f3f7fc !important;
+}
+
+/* ----- About ----- */
+main.about-page > .about-hero {
+  --glow-a: rgba(0, 137, 255, 0.27); --ax: 50%; --ay: 80%;
+}
+main.about-page > .about-intro-section {
+  --glow-b: rgba(0, 130, 255, 0.13); --bx: 90%; --by: 40%;
+}
+main.about-page > .about-capabilities-section {
+  --glow-a: rgba(0, 130, 255, 0.15); --ax: 15%; --ay: 30%;
+}
+main.about-page > .about-approach-section {
+  --glow-b: rgba(73, 80, 255, 0.13); --bx: 85%; --by: 50%;
+}
+
+/* ----- Services ----- */
+main.services-page > .services-page-hero {
+  --glow-b: rgba(0, 153, 255, 0.25); --bx: 80%; --by: 35%;
+}
+main.services-page > .services-overview {
+  --glow-a: rgba(36, 139, 235, 0.16); --ax: 50%; --ay: 25%;
+}
+main.services-page > .service-detail-section:nth-child(odd) {
+  --glow-b: rgba(0, 135, 255, 0.15); --bx: 90%; --by: 30%;
+}
+main.services-page > .service-detail-section:nth-child(even) {
+  --glow-a: rgba(0, 135, 255, 0.17); --ax: 10%; --ay: 70%;
+}
+
+/* ----- Industries ----- */
+main.industries-page > .industries-hero,
+main.industries-page > .industries-intro,
+main.industries-page > .industries-grid-section,
+/* ----- Contact ----- */
+/* ----- Vivid blue call-to-action bands: keep their gradient, soften only the
+   top and bottom edges so they sit in the page instead of being cut out of it. ----- */
+main:is(.about-page, .services-page, .contact-page)[class] > section:is(.about-cta-section, .services-bottom-cta, .contact-bottom-cta)[class] {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 70px, #000 calc(100% - 70px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 70px, #000 calc(100% - 70px), transparent 100%);
+}
+
+main.about-page[class] > section.about-cta-section[class] {
+  background: linear-gradient(120deg, #0754a9, #0d75d8 55%, #143b9c) !important;
+}
+
+main.services-page[class] > section.services-bottom-cta[class] {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(93, 192, 255, 0.3), transparent 45%),
+    linear-gradient(135deg, #0753a0, #092344 75%) !important;
+}
+
+main.contact-page[class] > section.contact-bottom-cta[class] {
+  background: linear-gradient(125deg, #071a32, #124b82) !important;
+}
+
+/* ---------- Footer ---------- */
+.footer-links a,
+.footer-contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  width: fit-content;
+}
+
+.footer-links,
+.footer-contact {
+  gap: 6px;
+}
+
+.footer-links a:hover,
+.footer-contact a:hover {
+  transform: translateX(2px);
+}
+
+@media (max-width: 900px) {
+  .footer-container {
+    grid-template-columns: 1fr 1fr;
+    gap: 34px 24px;
+  }
+
+  .footer-about,
+  .footer-contact {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer-container {
+    padding-bottom: 36px;
+  }
+}
+
+/* ---------- Page loading ---------- */
+.page-loading {
+  gap: 14px;
+}
+
+.page-loading-spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid rgba(23, 101, 193, 0.2);
+  border-top-color: var(--brand);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Forms ---------- */
+.contact-field input,
+.contact-field select,
+.contact-field textarea {
+  font-size: 16px; /* below 16px iOS zooms the page on focus */
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 600px) {
+  .nav-container {
+    padding: 0 18px;
+  }
+
+  .company-logo {
+    width: 150px;
+    height: 50px;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================================
+   FLAT SHADOWS
+   The legacy "3D slab" look stacked a solid, zero-blur offset shadow under
+   cards, icons and buttons (e.g. `0 8px 0 #c2d8ed`). It drew a hard grey-blue
+   rim on every card and made blocks look stuck together. Only the soft drop
+   shadow of each rule is kept. Selectors are tripled to beat legacy specificity.
+   ========================================================= */
+.industry-card.industry-card.industry-card { box-shadow: 0 18px 35px rgba(0, 0, 0, 0.2) !important; }
+.industry-card.industry-card.industry-card:hover { box-shadow: 0 28px 40px rgba(0, 0, 0, 0.35) !important; }
+.industry-icon.industry-icon.industry-icon { box-shadow: 0 12px 20px rgba(17, 88, 145, 0.3), inset 2px 2px 8px rgba(255, 255, 255, 0.35) !important; }
+.industry-card-link.industry-card-link.industry-card-link,
+.contact-address-card.contact-address-card.contact-address-card a { box-shadow: 0 8px 16px rgba(8, 47, 93, 0.25) !important; }
+.industry-card-link.industry-card-link.industry-card-link:hover,
+.contact-address-card.contact-address-card.contact-address-card a:hover { box-shadow: 0 12px 22px rgba(8, 47, 93, 0.32) !important; }
+
+.industries-bottom-content.industries-bottom-content a,
+.industries-bottom.industries-bottom a { box-shadow: 0 15px 28px rgba(0, 0, 0, 0.3) !important; }
+.industries-hero-btn.industries-hero-btn.industries-hero-btn { box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25) !important; }
+.industries-hero-btn.industries-hero-btn.industries-hero-btn:hover { box-shadow: 0 18px 30px rgba(0, 0, 0, 0.3) !important; }
+.industries-hero-visual.industries-hero-visual.industries-hero-visual { box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4), inset 2px 2px 12px rgba(255, 255, 255, 0.18), inset -5px -5px 15px rgba(0, 0, 0, 0.3) !important; }
+.industries-visual-icon.industries-visual-icon.industries-visual-icon { box-shadow: 0 15px 30px rgba(0, 0, 0, 0.35), inset 2px 2px 8px rgba(255, 255, 255, 0.4) !important; }
+
+.about-tag.about-tag.about-tag { box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.25) !important; }
+.about-hero-btn.about-hero-btn.about-hero-btn { box-shadow: 0 14px 30px rgba(0, 100, 255, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important; }
+.about-hero-btn.about-hero-btn.about-hero-btn:hover { box-shadow: 0 22px 40px rgba(0, 120, 255, 0.45) !important; }
+
+.contact-hero-btn.contact-hero-btn.contact-hero-btn { box-shadow: 0 15px 25px rgba(0, 0, 0, 0.25) !important; }
+.contact-hero-btn.contact-hero-btn.contact-hero-btn:hover { box-shadow: 0 20px 30px rgba(0, 0, 0, 0.3) !important; }
+.contact-visual-icon.contact-visual-icon.contact-visual-icon { box-shadow: 0 15px 25px rgba(0, 0, 0, 0.3) !important; }
+.contact-info-card.contact-info-card.contact-info-card { box-shadow: 0 13px 25px rgba(20, 57, 98, 0.08) !important; }
+.contact-info-card.contact-info-card.contact-info-card:hover { box-shadow: 0 18px 30px rgba(20, 57, 98, 0.14) !important; }
+.contact-info-icon.contact-info-icon.contact-info-icon,
+.contact-address-icon.contact-address-icon.contact-address-icon { box-shadow: 0 8px 14px rgba(7, 58, 112, 0.25) !important; }
+.contact-whatsapp.contact-whatsapp.contact-whatsapp { box-shadow: 0 12px 20px rgba(0, 0, 0, 0.12) !important; }
+.contact-form-card.contact-form-card.contact-form-card,
+.contact-info.contact-info.contact-info { box-shadow: 0 25px 50px rgba(18, 55, 95, 0.12) !important; }
+.contact-form-card.contact-form-card.contact-form-card:hover { box-shadow: 0 30px 55px rgba(18, 55, 95, 0.16) !important; }
+.contact-submit-btn.contact-submit-btn.contact-submit-btn { box-shadow: 0 13px 22px rgba(10, 60, 110, 0.2) !important; }
+.contact-submit-btn.contact-submit-btn.contact-submit-btn:hover { box-shadow: 0 19px 27px rgba(10, 60, 110, 0.25) !important; }
+.contact-address-card.contact-address-card.contact-address-card { box-shadow: 0 22px 40px rgba(13, 54, 100, 0.16) !important; }
+.contact-address-card.contact-address-card.contact-address-card:hover { box-shadow: 0 30px 45px rgba(13, 54, 100, 0.22) !important; }
+.contact-bottom-cta.contact-bottom-cta a { box-shadow: 0 14px 25px rgba(0, 0, 0, 0.2) !important; }
+
+/* ---------- Home: "Looking for solutions…" panel ---------- */
+/* It sat directly against the card grid (0px gap) and its text was ~35px above the
+   button's centre line because the paragraph and button carried opposing margins. */
+.home-page .industries-container .industries-bottom.industries-bottom {
+  margin-top: 56px !important;
+  padding: 34px 44px !important;
+  gap: 24px !important;
+  flex-wrap: wrap;
+  align-items: center !important;
+}
+
+.home-page .industries-container .industries-bottom.industries-bottom p,
+.home-page .industries-container .industries-bottom.industries-bottom a {
+  margin: 0 !important;
+}
+
+@media (max-width: 700px) {
+  .home-page .industries-container .industries-bottom.industries-bottom {
+    margin-top: 36px !important;
+    padding: 26px 22px !important;
+    flex-direction: column;
+    align-items: flex-start !important;
+  }
+
+  .home-page .industries-container .industries-bottom.industries-bottom a {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ---------- Industries hero card: icon covered the "Business" chip ---------- */
+/* The chips were absolutely positioned on fixed rows straight across the icon. Stack
+   the icon above the three chips instead; the connector line is no longer needed. */
+.industries-page .industries-hero-visual.industries-hero-visual {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.industries-page .industries-hero-visual.industries-hero-visual .industries-visual-line {
+  display: none;
+}
+
+.industries-page .industries-hero-visual.industries-hero-visual > span {
+  position: static !important;
+  inset: auto !important;
+  width: min(100%, 230px);
+  text-align: center;
+}
+
+/* ---------- Tilted text panels ---------- */
+/* These cards were rotated in 3D (≈5-10°), which skews and softens their small text.
+   Keep them flat and crisp; hover still lifts them. */
+.about-visual-card.about-visual-card,
+.contact-hero-visual.contact-hero-visual,
+.home-about-main-card.home-about-main-card,
+.service-detail-visual.service-detail-visual,
+.services-hero-decoration.services-hero-decoration {
+  transform: none !important;
+}
+
+@media (hover: hover) {
+  .about-visual-card.about-visual-card:hover,
+  .contact-hero-visual.contact-hero-visual:hover,
+  .home-about-main-card.home-about-main-card:hover,
+  .service-detail-visual.service-detail-visual:hover,
+  .services-hero-decoration.services-hero-decoration:hover {
+    transform: translateY(-6px) !important;
+  }
+}
+
+/* =========================================================
+   GRIDS WITH A LEFTOVER ITEM
+   A grid whose last row is short pinned its stray item to the left and left an
+   empty track beside it (e.g. 3 cards in a 4-column row). Short rows are centred.
+   ========================================================= */
+
+/* "A Simple Approach": 3 cards. Three columns, centred as a group, instead of 4 tracks. */
+@media (min-width: 1001px) {
+  .home-approach-grid.home-approach-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 1000px;
+  }
+}
+
+/* Two-column states with an odd count: the last item sits centred under the pair
+   and keeps the width of one column (width = one column = (100% - gap) / 2). */
+@media (min-width: 601px) and (max-width: 1000px) {
+  .home-approach-grid.home-approach-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc((100% - 22px) / 2);
+  }
+}
+
+@media (min-width: 601px) {
+  .why-grid.why-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc((100% - 22px) / 2);
+  }
+}
+
+@media (min-width: 701px) {
+  .audience-list.audience-list > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc((100% - 17px) / 2);
+  }
+}
+
+@media (min-width: 601px) and (max-width: 950px) {
+  .industries-grid.industries-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc((100% - 30px) / 2);
+  }
+}
+
+/* ---------- Card hover: a small lift, no tilt ---------- */
+/* Hovered cards jumped 7-13px and many also rotated 2-3° in 3D. That made one card
+   in a row sit visibly higher than its neighbours and blurred its text. */
+@media (hover: hover) {
+  .service-card.service-card.service-card:hover,
+  .service-overview-card.service-overview-card.service-overview-card:hover,
+  .industry-card.industry-card.industry-card:hover,
+  .home-approach-card.home-approach-card.home-approach-card:hover,
+  .why-card.why-card.why-card:hover,
+  .about-capability-card.about-capability-card.about-capability-card:hover,
+  .about-approach-card.about-approach-card.about-approach-card:hover,
+  .contact-address-card.contact-address-card.contact-address-card:hover {
+    transform: translateY(-4px) !important;
+  }
+}
+
+/* ---------- Home About card: the floating badge covered the tagline ---------- */
+/* "Business-Focused Solutions" sat on the last line of the card ("Technology · People ·
+   Automation"). Lower it so it hangs off the card's bottom edge instead of over its text. */
+.home-about-visual .home-about-small-card.home-about-small-card {
+  bottom: 6px !important;
+}
+
+@media (max-width: 600px) {
+  /* The badge is taller than the card's bottom margin here; add room so it overhangs the card's edge only. */
+  .home-about-visual.home-about-visual {
+    padding-bottom: 56px !important;
+  }
+}
+
+/* ---------- Footer links: 44px touch targets on phones and tablets ---------- */
+@media (max-width: 900px), (pointer: coarse) {
+  .footer-links a,
+  .footer-contact a {
+    min-height: 44px;
+  }
+}
+
+/* =========================================================
+   SECTION RHYTHM
+   Sections carried 85-115px of padding top and bottom, so two neighbours were
+   separated by 170-230px of empty space and each read as an island. Now a
+   section ends with a short, even pause (about 90px between content blocks at
+   desktop, less on smaller screens). Only vertical padding changes; the
+   sideways padding, columns and every layout stay as they were.
+   ========================================================= */
+main:is(.home-page, .about-page, .services-page, .industries-page, .contact-page)[class] > section[class] {
+  padding-block: clamp(36px, 3.2vw, 46px) !important;
+}
+
+/* The first section sits under the navbar, so it keeps a little more air on top. */
+main:is(.home-page, .about-page, .services-page, .industries-page, .contact-page)[class] > section[class]:first-child {
+  padding-top: clamp(44px, 4vw, 60px) !important;
+  padding-bottom: clamp(40px, 3.4vw, 52px) !important;
+}
+
+/* Blue call-to-action bands fade their top and bottom edge; keep the text clear of the fade. */
+main:is(.about-page, .services-page, .contact-page)[class] > section:is(.about-cta-section, .services-bottom-cta, .contact-bottom-cta)[class] {
+  padding-block: clamp(48px, 4vw, 56px) !important;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%);
+}
+
+/* Home: the dark page fades into the light strip, then the dark card. */
+main.home-page[class] > section.home-contact-section[class] {
+  padding-top: 100px !important;
+  padding-bottom: clamp(36px, 3.2vw, 46px) !important;
+  background: linear-gradient(180deg, #09203f 0, #112f5c 16%, #25528f 34%, #5b8bc2 54%, #a3c1e3 74%, #dbe8f6 90%, #f3f7fc 100%) 0 0 / 100% 200px no-repeat, #f3f7fc !important;
+}
+
+/* =========================================================
+   BEAUTIFICATION PASS
+   Priority 1 (readability), 2 (one design system), 3 (calmer motion + polish).
+   Colours stay in the same blue family; no layout or copy changes.
+   ========================================================= */
+
+/* ---------- P1a: contrast ---------- */
+/* White text on blue gradient buttons dropped below 4.5:1 at the light end. Only the light
+   stop is deepened (same blue, same direction); the dark stop already passed. */
+.about-hero-btn.about-hero-btn.about-hero-btn,
+.home-about-btn.home-about-btn.home-about-btn,
+.industry-contact-btn.industry-contact-btn.industry-contact-btn,
+.why-button.why-button.why-button {
+  background: linear-gradient(135deg, #0b77d6, #0755c8) !important;
+}
+.services-hero-btn.services-hero-btn.services-hero-btn,
+.service-detail-btn.service-detail-btn.service-detail-btn {
+  background: linear-gradient(135deg, #0b77d6, #0754b5) !important;
+}
+.industries-hero-btn.industries-hero-btn.industries-hero-btn {
+  background: linear-gradient(135deg, #0b77d6, #084b91) !important;
+}
+.industry-card-link.industry-card-link.industry-card-link,
+.contact-address-card.contact-address-card.contact-address-card a {
+  background: linear-gradient(135deg, #1576c4, #0b417b) !important;
+}
+.contact-whatsapp.contact-whatsapp.contact-whatsapp {
+  background: linear-gradient(135deg, #0e8454, #087747) !important;
+}
+
+/* Grey text on the white / pale-blue cards was 4.2-4.4:1. */
+.contact-info-intro.contact-info-intro,
+.contact-form-card.contact-form-card > p,
+.contact-address-card.contact-address-card p,
+.industry-description.industry-description,
+.contact-info-card.contact-info-card a,
+.contact-form-note.contact-form-note {
+  color: #53677f !important;
+}
+
+/* ---------- P1b: no text under 13px ---------- */
+.service-benefit.service-benefit p,
+.industry-solution.industry-solution,
+.contact-form-note.contact-form-note {
+  font-size: 13px !important;
+}
+
+/* Eyebrow labels were 11-12px with wide tracking; 13px keeps the look and reads clearly. */
+.hero-tag, .section-tag, .about-tag, .contact-section-label, .industries-eyebrow,
+.services-eyebrow, .service-detail-label,
+.industries-bottom-content > span, .industries-intro > span,
+.service-overview-card > span, .services-bottom-cta > span,
+.services-overview-heading > span, .home-about-main-card > span {
+  font-size: 13px !important;
+}
+
+.hero-bottom-caption span,
+.globe-inner small {
+  font-size: 11px !important;
+}
+
+/* ---------- P1c: footer logo ---------- */
+/* The logo file has a solid white background, so it showed as a hard white rectangle on the
+   dark footer. Make that an intentional rounded badge. */
+.footer-logo {
+  background: #ffffff;
+  padding: 7px 12px;
+  border-radius: 12px;
+  box-sizing: content-box;
+}
+
+/* ---------- P2a: one heading scale ---------- */
+/* Section titles ran 34-60px across the site. Two sizes now: section titles and panel titles. */
+.home-about-content > h2,
+.section-heading > h2,
+.who-we-serve-content > h2,
+.why-content > h2,
+.about-intro-content > h2,
+.contact-address-heading > h2,
+.industries-bottom-content > h2,
+.industries-intro > h2,
+.service-detail-content > h2,
+.services-overview-heading > h2,
+.automation-section h2 {
+  font-size: clamp(30px, 3.1vw, 44px) !important;
+  line-height: 1.15 !important;
+}
+
+.home-contact-section h2,
+.about-cta-section h2,
+.contact-bottom-cta > h2,
+.contact-form-card > h2,
+.contact-info > h2,
+.services-bottom-cta > h2 {
+  font-size: clamp(26px, 2.6vw, 36px) !important;
+  line-height: 1.2 !important;
+}
+
+/* ---------- P2b: one button shape ---------- */
+.about-cta-btn, .about-hero-btn, .all-services-btn, .contact-hero-btn, .contact-submit-btn,
+.home-about-btn, .home-contact-btn, .industries-hero-btn, .industry-contact-btn,
+.primary-btn, .secondary-btn, .service-detail-btn, .services-hero-btn, .who-serve-btn,
+.why-button, .contact-whatsapp, .automation-section a,
+.contact-bottom-cta > a, .services-bottom-cta > a {
+  border-radius: 12px !important;
+  min-height: 52px;
+  padding-block: 14px !important;
+  font-size: 15px !important;
+  font-weight: 750 !important;
+}
+
+.nav-links .nav-contact {
+  border-radius: 10px;
+}
+
+/* ---------- P2c: one corner-radius scale ---------- */
+/* cards 20px, large panels 24px, icon tiles 16px (feature icons 26px). */
+.service-card, .service-overview-card, .industry-card, .why-card, .about-capability-card,
+.about-approach-card, .home-approach-card, .contact-info-card, .contact-address-card {
+  border-radius: 20px !important;
+}
+
+.contact-form-card, .home-about-main-card, .about-visual-card, .about-intro-visual,
+.contact-hero-visual, .industries-hero-visual, .service-detail-visual, .services-hero-decoration {
+  border-radius: 24px !important;
+}
+
+.about-approach-icon, .about-capability-icon, .approach-icon, .contact-address-icon,
+.contact-info-icon, .industry-icon, .service-icon, .service-overview-icon, .why-icon {
+  border-radius: 16px !important;
+}
+
+.contact-visual-icon, .service-visual-main-icon, .services-hero-icon {
+  border-radius: 26px !important;
+}
+
+/* ---------- P3a: calmer motion ---------- */
+/* The globe rocked ±7° around the vertical axis and the Industries card sat tilted; both
+   now float straight up and down. */
+@keyframes globeFloatFlat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-13px); }
+}
+
+.hero-globe.hero-globe {
+  animation-name: globeFloatFlat !important;
+}
+
+.industries-hero-visual.industries-hero-visual {
+  transform: none !important;
+}
+
+/* ---------- Beautification pass: follow-up fixes found while verifying ---------- */
+/* The chip labels are child spans of .industry-solution, so the size must hit the span. */
+.industry-solution.industry-solution span,
+.home-about-small-card.home-about-small-card span,
+.about-visual-card.about-visual-card span,
+.about-cta-container span {
+  font-size: 13px !important;
+}
+
+/* Services card copy was 4.4:1 against the pale end of its gradient. */
+.service-card.service-card p {
+  color: #53677f !important;
+}
+
+/* Industries bottom call-to-action: same deepened light stop as the other blue buttons. */
+.industries-bottom-content.industries-bottom-content a,
+.industries-bottom.industries-bottom a {
+  background: linear-gradient(145deg, #0b77d6, #07549a) !important;
+  border-radius: 12px !important;
+  min-height: 52px;
+  font-size: 15px !important;
+  font-weight: 750 !important;
+}
+
+/* The badge text is now 13px, which no longer fits the badge's old fixed width on desktop and
+   wrapped it taller (over the card tagline). Let it size to its text, on one line. */
+@media (min-width: 601px) {
+  .home-about-visual .home-about-small-card.home-about-small-card {
+    left: auto !important;
+    width: max-content;
+    white-space: nowrap;
+    bottom: -6px !important;
+  }
+}
+
+/* ---------- Hero visual: the two tag chips sit on one row ---------- */
+/* "Smart IT Solutions" floated top-right and "Business Automation" bottom-centre with a
+   sideways shift, which read as scattered. They now sit side by side along the bottom,
+   meeting at the scene's centre line, clear of the floating icons and the caption. */
+.hero-3d-scene .hero-tech-label.hero-tech-label {
+  top: auto !important;
+  bottom: 15px !important;
+  transform: none !important;
+  white-space: nowrap;
+}
+
+.hero-3d-scene .hero-tech-label.label-one {
+  left: auto !important;
+  right: calc(50% + 6px) !important;
+}
+
+.hero-3d-scene .hero-tech-label.label-two {
+  right: auto !important;
+  left: calc(50% + 6px) !important;
+}
+
+/* Chip row on smaller screens. The caption is hidden at 550px and below. */
+@media (min-width: 551px) and (max-width: 1000px) {
+  /* the caption sat 1px under the row at tablet width; give it room */
+  .hero-bottom-caption.hero-bottom-caption {
+    transform: translateY(12px);
+  }
+}
+
+@media (max-width: 550px) {
+  /* clear the lower floating icon at the top of its float */
+  .hero-3d-scene .hero-tech-label.hero-tech-label {
+    bottom: 4px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  /* the scene is only ~218px wide here; tighter tracking lets both chips fit on one row */
+  .hero-3d-scene .hero-tech-label.hero-tech-label {
+    letter-spacing: 0.4px !important;
+    padding: 7px 6px !important;
+    gap: 5px !important;
+  }
+
+  .hero-3d-scene .hero-tech-label.label-one {
+    right: calc(50% + 4px) !important;
+  }
+
+  .hero-3d-scene .hero-tech-label.label-two {
+    left: calc(50% + 4px) !important;
+  }
+}

@@ -1,0 +1,73 @@
+name: Deploy to cPanel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: list what would be uploaded, change nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+
+      - run: npm run build
+        env:
+          # Repository variable (not a secret). Empty or unset uses the default in Navbar.jsx.
+          VITE_PORTAL_URL: ${{ vars.VITE_PORTAL_URL }}
+
+      - name: Add server files (.htaccess and anything else in deploy/)
+        run: cp -a deploy/. dist/
+
+      - name: Upload over SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          # Empty on a push, so pushes deploy for real.
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          for name in SSH_HOST SSH_USER SSH_PRIVATE_KEY SSH_PORT DEPLOY_PATH; do
+            [ -n "${!name}" ] || { echo "::error::Secret $name is not set"; exit 1; }
+          done
+          case "$DEPLOY_PATH" in
+            /*/public_html|/*/public_html/) ;;
+            *) echo "::error::DEPLOY_PATH must be a full path ending in public_html"; exit 1 ;;
+          esac
+
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/deploy_key)
+          # shortcut: trusts whatever host key the server presents on each run;
+          # add the host key as a secret if that is not acceptable.
+          ssh-keyscan -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts
+
+          flags=()
+          if [ "$DRY_RUN" = "true" ]; then flags+=(--dry-run); fi
+
+          # No --delete: public_html also holds files cPanel owns (.well-known, cgi-bin).
+          # shortcut: old files in assets/ pile up; clear them by hand if disk space matters.
+          rsync -rlz --chmod=D755,F644 --delay-updates --itemize-changes "${flags[@]}" \
+            -e "ssh -i $HOME/.ssh/deploy_key -p $SSH_PORT" \
+            dist/ "$SSH_USER@$SSH_HOST:${DEPLOY_PATH%/}/"
