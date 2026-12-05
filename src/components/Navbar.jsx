@@ -9,7 +9,7 @@ const serviceLinks = [
   { name: "AI Automation", path: "/services#automation" },
 ];
 
-const PORTAL_URL = import.meta.env.VITE_PORTAL_URL || "https://app.example.com";
+const PORTAL_URL = import.meta.env.VITE_PORTAL_URL || "/client-login";
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);

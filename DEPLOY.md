@@ -77,7 +77,7 @@ Then open the **Variables** tab → **New repository variable**:
 |---|---|
 | `VITE_PORTAL_URL` | The client portal address, for example `https://app.yourdomain.com` |
 
-If you skip this variable, the **Client Login** button goes to `https://app.example.com`, which is only a placeholder.
+If you skip this variable, the **Client Login** button opens the site's own "coming soon" page.
 
 After saving the secrets, delete the private key file from your computer, or store it somewhere safe.
 
@@ -98,7 +98,7 @@ When you create the `app.` subdomain for the portal, set its **Document Root** t
    - `https://yourdomain.com/.htaccess` shows **403 Forbidden**.
    - `https://yourdomain.com/assets/missing.js` shows **404 Not Found**.
    - `https://yourdomain.com/sitemap.xml` shows your domain, not `%SITE_URL%`.
-   - **Client Login** opens the portal address.
+   - **Client Login** opens the portal address, or the "coming soon" page if none is set.
 
 After this, every push to `main` deploys automatically.
 

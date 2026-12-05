@@ -142,6 +142,24 @@ main:not(#a) > section:not(#b) {
   }
 }
 
+.coming-soon {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 80px 24px;
+  text-align: center;
+  color: var(--navy);
+}
+
+.coming-soon a {
+  color: var(--brand);
+  font-weight: 700;
+  min-height: 44px;
+}
+
 .dropdown-menu {
   top: 100%; /* no dead zone between trigger and menu */
   border: 1px solid rgba(16, 43, 80, 0.06);

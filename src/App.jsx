@@ -13,6 +13,7 @@ const About = lazy(() => import("./pages/About"));
 const Services = lazy(() => import("./pages/Services"));
 const Industries = lazy(() => import("./pages/Industries"));
 const Contact = lazy(() => import("./pages/Contact"));
+const ComingSoon = lazy(() => import("./pages/ComingSoon"));
 
 // New route -> top of page; /path#id -> scroll to that element once the lazy page has mounted.
 function ScrollManager() {
@@ -57,6 +58,7 @@ function App() {
           <Route path="/services" element={<Services />} />
           <Route path="/industries" element={<Industries />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/client-login" element={<ComingSoon />} />
         </Routes>
       </Suspense>
 
